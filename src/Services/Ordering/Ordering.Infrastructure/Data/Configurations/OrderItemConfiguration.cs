@@ -15,12 +15,18 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
                                    orderItemId => orderItemId.Value,
                                    dbId => OrderItemId.Of(dbId));
 
-        builder.HasOne<Product>()
-            .WithMany()
-            .HasForeignKey(oi => oi.ProductId);
+        builder.Property(oi => oi.OrderId).HasConversion(
+                                   orderId => orderId.Value,
+                                   dbId => OrderId.Of(dbId));
+
+        builder.Property(oi => oi.ProductId).HasConversion(
+                                   productId => productId.Value,
+                                   dbId => ProductId.Of(dbId));
 
         builder.Property(oi => oi.Quantity).IsRequired();
 
-        builder.Property(oi => oi.Price).IsRequired();
+        builder.Property(oi => oi.Price).IsRequired().HasPrecision(18, 2);
+
+        builder.Property(oi => oi.ProductName).HasMaxLength(100).IsRequired();
     }
 }

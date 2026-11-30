@@ -8,4 +8,12 @@ public class PaginatedResult<TEntity>
     public int PageSize { get; } = pageSize;
     public long Count { get; } = count;
     public IEnumerable<TEntity> Data { get; } = data;
+
+    public int TotalPages => PageSize <= 0 ? 0 : (int)Math.Ceiling(Count / (double)PageSize);
+}
+
+public static class PaginationDefaults
+{
+    public const int DefaultPageSize = 10;
+    public const int MaxPageSize = 50;
 }

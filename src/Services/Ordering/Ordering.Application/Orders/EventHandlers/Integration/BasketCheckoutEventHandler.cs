@@ -1,30 +1,59 @@
+using BuildingBlocks.Logging;
 using BuildingBlocks.Messaging.Events;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Ordering.Application.Orders.Commands.CreateOrder;
+using SerilogLogContext = Serilog.Context.LogContext;
 
 namespace Ordering.Application.Orders.EventHandlers.Integration;
 
 public class BasketCheckoutEventHandler
-    (ISender sender, ILogger<BasketCheckoutEventHandler> logger)
+    (ISender sender, IApplicationDbContext dbContext, ILogger<BasketCheckoutEventHandler> logger)
     : IConsumer<BasketCheckoutEvent>
 {
     public async Task Consume(ConsumeContext<BasketCheckoutEvent> context)
     {
-        // TODO: Create new order and start order fullfillment process
-        logger.LogInformation("Integration Event handled: {IntegrationEvent}", context.Message.GetType().Name);
+        context.Headers.TryGetHeader(CorrelationIdMiddleware.HeaderName, out var correlationIdHeader);
+        using var _ = correlationIdHeader is string correlationId
+            ? SerilogLogContext.PushProperty("CorrelationId", correlationId)
+            : null;
 
-        var command = MapToCreateOrderCommand(context.Message);
-        await sender.Send(command);
+        var message = context.Message;
+
+        if (await dbContext.ProcessedIntegrationEvents
+                .AnyAsync(e => e.Id == message.Id, context.CancellationToken))
+        {
+            logger.LogInformation(
+                "Integration event already processed, skipping: {IntegrationEvent} {EventId}",
+                message.GetType().Name, message.Id);
+            return;
+        }
+
+        logger.LogInformation(
+            "Integration Event handled: {IntegrationEvent} {EventId} with {ItemCount} item(s)",
+            message.GetType().Name, message.Id, message.Items.Count);
+
+        dbContext.ProcessedIntegrationEvents.Add(new ProcessedIntegrationEvent
+        {
+            Id = message.Id,
+            EventType = message.GetType().Name,
+            ProcessedAt = DateTime.UtcNow
+        });
+
+        var command = MapToCreateOrderCommand(message);
+        await sender.Send(command, context.CancellationToken);
     }
 
-    private CreateOrderCommand MapToCreateOrderCommand(BasketCheckoutEvent message)
+    private static CreateOrderCommand MapToCreateOrderCommand(BasketCheckoutEvent message)
     {
-        // Create full order with incoming event data
         var addressDto = new AddressDto(message.FirstName, message.LastName, message.EmailAddress, message.AddressLine, message.Country, message.State, message.ZipCode);
         var paymentDto = new PaymentDto(message.CardName, message.CardNumber, message.Expiration, message.CVV, message.PaymentMethod);
         var orderId = Guid.NewGuid();
+
+        var orderItems = message.Items
+            .Select(item => new OrderItemDto(orderId, item.ProductId, item.Quantity, item.Price, item.ProductName))
+            .ToList();
 
         var orderDto = new OrderDto(
             Id: orderId,
@@ -34,11 +63,7 @@ public class BasketCheckoutEventHandler
             BillingAddress: addressDto,
             Payment: paymentDto,
             Status: Ordering.Domain.Enums.OrderStatus.Pending,
-            OrderItems:
-            [
-                new OrderItemDto(orderId, new Guid("5334c996-8457-4cf0-815c-ed2b77c4ff61"), 2, 500),
-                new OrderItemDto(orderId, new Guid("c67d6323-e8b1-4bdf-9a75-b0d0d2e7e914"), 1, 400)
-            ]);
+            OrderItems: orderItems);
 
         return new CreateOrderCommand(orderDto);
     }

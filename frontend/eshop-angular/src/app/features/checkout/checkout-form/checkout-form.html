@@ -1,0 +1,165 @@
+@if (basketService.cart(); as cart) {
+  <!-- Checkout deletes the basket server-side as soon as it accepts the order, so the cart goes
+       empty partway through submission - a plain "cart.items.length === 0" check would hide the
+       status/error message a submission produces right after that happens. Only treat this as
+       the true empty-basket state when nothing is in progress and nothing already failed. -->
+  @if (cart.items.length === 0 && !submitting() && !statusMessage() && !errorMessage()) {
+    <section class="page">
+      <h1>Checkout</h1>
+      <div class="empty">
+        <h2>Your basket is empty</h2>
+        <p>Add something before checking out.</p>
+        <a routerLink="/products" class="es-btn">Browse products</a>
+      </div>
+    </section>
+  } @else {
+    <section class="page">
+      <div class="head">
+        <h1>Checkout</h1>
+
+        <ol class="steps" aria-label="Checkout progress">
+          <li class="step done">
+            <span class="dot" aria-hidden="true">&#10003;</span>
+            <span class="step-label">Basket</span>
+          </li>
+          <li class="connector done" aria-hidden="true"></li>
+          <li class="step current" aria-current="step">
+            <span class="dot" aria-hidden="true">2</span>
+            <span class="step-label">Details</span>
+          </li>
+          <li class="connector" aria-hidden="true"></li>
+          <li class="step upcoming">
+            <span class="dot" aria-hidden="true">3</span>
+            <span class="step-label">Order placed</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="layout">
+        <form id="checkout-form" class="sections" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <section class="card" aria-labelledby="address-title">
+            <h2 id="address-title"><span class="num" aria-hidden="true">1</span> Shipping &amp; billing address</h2>
+
+            <div class="row row-2">
+              <app-field label="First name" [control]="form.controls.firstName">
+                <input esInput formControlName="firstName" autocomplete="given-name" />
+              </app-field>
+              <app-field label="Last name" [control]="form.controls.lastName">
+                <input esInput formControlName="lastName" autocomplete="family-name" />
+              </app-field>
+            </div>
+
+            <app-field label="Email" [control]="form.controls.emailAddress">
+              <input esInput type="email" formControlName="emailAddress" autocomplete="email" />
+            </app-field>
+
+            <app-field label="Address" [control]="form.controls.addressLine">
+              <input esInput formControlName="addressLine" autocomplete="street-address" />
+            </app-field>
+
+            <div class="row row-3">
+              <app-field label="Country" [control]="form.controls.country">
+                <input esInput formControlName="country" autocomplete="country-name" />
+              </app-field>
+              <app-field label="State" [control]="form.controls.state">
+                <input esInput formControlName="state" autocomplete="address-level1" />
+              </app-field>
+              <app-field label="PIN code" [control]="form.controls.zipCode">
+                <input
+                  esInput
+                  formControlName="zipCode"
+                  inputmode="numeric"
+                  maxlength="6"
+                  autocomplete="postal-code"
+                />
+              </app-field>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="payment-title">
+            <h2 id="payment-title"><span class="num" aria-hidden="true">2</span> Payment</h2>
+
+            <p class="notice">
+              <strong>Demo only.</strong>
+              No real payment is processed. Any values in a valid format will work.
+            </p>
+
+            <app-field label="Name on card" [control]="form.controls.cardName">
+              <input esInput formControlName="cardName" autocomplete="cc-name" />
+            </app-field>
+
+            <div class="row row-3">
+              <app-field
+                label="Card number"
+                [control]="form.controls.cardNumber"
+                [messages]="{ pattern: 'Enter 13-19 digits, no spaces.' }"
+              >
+                <input
+                  esInput
+                  formControlName="cardNumber"
+                  placeholder="4111111111111111"
+                  inputmode="numeric"
+                  autocomplete="cc-number"
+                />
+              </app-field>
+              <app-field
+                label="Expiration (MM/YY)"
+                errorLabel="Expiration"
+                [control]="form.controls.expiration"
+                [messages]="{ pattern: 'Use MM/YY format.' }"
+              >
+                <input esInput formControlName="expiration" placeholder="12/28" autocomplete="cc-exp" />
+              </app-field>
+              <app-field
+                label="CVV"
+                [control]="form.controls.cvv"
+                [messages]="{ pattern: 'CVV must be 3 digits.' }"
+              >
+                <input esInput formControlName="cvv" inputmode="numeric" maxlength="3" autocomplete="cc-csc" />
+              </app-field>
+            </div>
+          </section>
+        </form>
+
+        <aside class="summary" aria-label="Order summary">
+          <h2>Order summary</h2>
+
+          @if (cart.items.length > 0) {
+            <ul class="lines">
+              @for (item of cart.items; track item.productId) {
+                <li>
+                  <span class="thumb"><app-product-image
+                    [category]="categoryById().get(item.productId) ?? ''"
+                    [imageFile]="imageFileById().get(item.productId) ?? ''"
+                  /></span>
+                  <span class="line-text">
+                    <span class="line-name">{{ item.productName }}</span>
+                    <span class="line-qty">Qty {{ item.quantity }}</span>
+                  </span>
+                  <span class="line-price">{{ item.effectivePrice * item.quantity | inr }}</span>
+                </li>
+              }
+            </ul>
+
+            <div class="total">
+              <span>Total</span>
+              <span class="total-value">{{ cart.totalPrice | inr }}</span>
+            </div>
+          }
+
+          @if (statusMessage(); as status) {
+            <p class="status" role="status"><span class="spinner" aria-hidden="true"></span>{{ status }}</p>
+          }
+          @if (errorMessage(); as message) {
+            <app-error-banner [message]="message" />
+          }
+
+          <!-- Outside the <form> for layout; tied to it with the form attribute. -->
+          <button type="submit" form="checkout-form" class="es-btn place-order" [disabled]="submitting()">
+            {{ statusMessage() ?? 'Place order' }}
+          </button>
+        </aside>
+      </div>
+    </section>
+  }
+}

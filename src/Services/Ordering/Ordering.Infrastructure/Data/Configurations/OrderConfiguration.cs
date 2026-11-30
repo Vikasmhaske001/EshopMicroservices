@@ -16,10 +16,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
                         orderId => orderId.Value,
                         dbId => OrderId.Of(dbId));
 
-        builder.HasOne<Customer>()
-          .WithMany()
-          .HasForeignKey(o => o.CustomerId)
-          .IsRequired();
+        builder.Property(o => o.CustomerId).HasConversion(
+                        customerId => customerId.Value,
+                        dbId => CustomerId.Of(dbId));
 
         builder.HasMany(o => o.OrderItems)
             .WithOne()
@@ -59,7 +58,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
                    .HasMaxLength(50);
 
                addressBuilder.Property(a => a.ZipCode)
-                   .HasMaxLength(5)
+                   .HasMaxLength(20)
                    .IsRequired();
            });
 
@@ -88,7 +87,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
                   .HasMaxLength(50);
 
               addressBuilder.Property(a => a.ZipCode)
-                  .HasMaxLength(5)
+                  .HasMaxLength(20)
                   .IsRequired();
           });
 
@@ -112,11 +111,10 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
                });
 
         builder.Property(o => o.Status)
-            .HasDefaultValue(OrderStatus.Draft)
             .HasConversion(
                 s => s.ToString(),
                 dbStatus => (OrderStatus)Enum.Parse(typeof(OrderStatus), dbStatus));
 
-        builder.Property(o => o.TotalPrice);
+        builder.Property(o => o.TotalPrice).HasPrecision(18, 2);
     }
 }

@@ -1,0 +1,22 @@
+using System.Security.Claims;
+
+namespace BuildingBlocks.Auth;
+
+public static class ClaimsPrincipalExtensions
+{
+    public static Guid GetUserId(this ClaimsPrincipal user)
+    {
+        var value = user.FindFirst("sub")?.Value
+            ?? throw new InvalidOperationException("Token has no 'sub' claim.");
+
+        return Guid.Parse(value);
+    }
+
+    public static string GetUserName(this ClaimsPrincipal user)
+    {
+        return user.Identity?.Name
+            ?? throw new InvalidOperationException("Token has no 'name' claim.");
+    }
+
+    public static bool IsAdmin(this ClaimsPrincipal user) => user.IsInRole(AppRoles.Admin);
+}

@@ -4,11 +4,13 @@ namespace Discount.Grpc.Data;
 
 public static class Extentions
 {
-    public static IApplicationBuilder UseMigration(this IApplicationBuilder app)
+    public static async Task<IApplicationBuilder> UseMigrationAsync(this IApplicationBuilder app)
     {
         using var scope = app.ApplicationServices.CreateScope();
-        using var dbContext = scope.ServiceProvider.GetRequiredService<DiscountContext>();
-        dbContext.Database.MigrateAsync();
+
+        var dbContext = scope.ServiceProvider.GetRequiredService<DiscountContext>();
+
+        await dbContext.Database.MigrateAsync();
 
         return app;
     }

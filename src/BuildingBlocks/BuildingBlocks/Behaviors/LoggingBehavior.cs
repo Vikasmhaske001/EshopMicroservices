@@ -11,8 +11,9 @@ public class LoggingBehavior<TRequest, TResponse>
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        logger.LogInformation("[START] Handle request={Request} - Response={Response} - RequestData={RequestData}",
-            typeof(TRequest).Name, typeof(TResponse).Name, request);
+  
+        logger.LogInformation("[START] Handle request={Request} - Response={Response}",
+            typeof(TRequest).Name, typeof(TResponse).Name);
 
         var timer = new Stopwatch();
         timer.Start();
@@ -21,7 +22,7 @@ public class LoggingBehavior<TRequest, TResponse>
 
         timer.Stop();
         var timeTaken = timer.Elapsed;
-        if (timeTaken.Seconds > 3) // if the request is greater than 3 seconds, then log the warnings
+        if (timeTaken.Seconds > 3) 
             logger.LogWarning("[PERFORMANCE] The request {Request} took {TimeTaken} seconds.",
                 typeof(TRequest).Name, timeTaken.Seconds);
 

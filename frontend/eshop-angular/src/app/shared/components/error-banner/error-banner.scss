@@ -1,0 +1,19 @@
+.error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--es-error-border);
+  border-radius: var(--es-radius-ctl);
+  background: var(--es-error-bg);
+  color: var(--es-error-ink);
+  font: 600 14px/1.45 var(--es-font);
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--es-error);
+  }
+}

@@ -1,4 +1,6 @@
-﻿namespace Basket.API.Basket.GetBasket;
+﻿using Basket.API.Exceptions;
+
+namespace Basket.API.Basket.GetBasket;
 public record GetBasketQuery(string UserName) : IQuery<GetBasketResult>;
 public record GetBasketResult(ShoppingCart Cart);
 
@@ -7,8 +9,14 @@ public class GetBasketQueryHandler(IBasketRepository repository)
 {
     public async Task<GetBasketResult> Handle(GetBasketQuery query, CancellationToken cancellationToken)
     {
-        var basket = await repository.GetBasket(query.UserName);
-
-        return new GetBasketResult(basket);
+        try
+        {
+            var basket = await repository.GetBasket(query.UserName, cancellationToken);
+            return new GetBasketResult(basket);
+        }
+        catch (BasketNotFoundException)
+        {
+            return new GetBasketResult(new ShoppingCart(query.UserName));
+        }
     }
 }

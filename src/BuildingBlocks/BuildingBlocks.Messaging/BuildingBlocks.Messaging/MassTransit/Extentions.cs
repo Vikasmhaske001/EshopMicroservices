@@ -24,6 +24,9 @@ public static class Extentions
                     host.Username(configuration["MessageBroker:UserName"]);
                     host.Password(configuration["MessageBroker:Password"]);
                 });
+
+                configurator.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(5)));
+
                 configurator.ConfigureEndpoints(context);
             });
         });

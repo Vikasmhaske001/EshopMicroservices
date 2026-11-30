@@ -4,14 +4,14 @@
     {
         public string UserName { get; set; } = default!;
         public List<ShoppingCartItem> Items { get; set; } = new();
-        public decimal TotalPrice => Items.Sum(x => x.Price * x.Quantity);
+        public decimal TotalPrice => Items.Sum(x => x.EffectivePrice * x.Quantity);
+
+        public Guid? CheckoutEventId { get; set; }
 
         public ShoppingCart(string userName)
         {
             UserName = userName;
         }
-
-        //Required for Mapping
         public ShoppingCart()
         {
         }

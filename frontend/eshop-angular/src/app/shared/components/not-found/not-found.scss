@@ -1,0 +1,32 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 96px 0;
+  text-align: center;
+
+  @media (max-width: 560px) {
+    padding: 56px 0;
+  }
+}
+
+.code {
+  color: var(--es-grape);
+  font: 800 96px/1 var(--es-font);
+  letter-spacing: -0.04em;
+}
+
+h1 {
+  font: 800 28px/1.2 var(--es-font);
+  letter-spacing: -0.02em;
+}
+
+.hint {
+  color: var(--es-muted);
+  font-size: 16px;
+}
+
+.es-btn {
+  margin-top: 14px;
+}

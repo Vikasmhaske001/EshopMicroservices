@@ -16,5 +16,8 @@ public class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
         RuleFor(x => x.Order.OrderName).NotEmpty().WithMessage("Name is required");
         RuleFor(x => x.Order.CustomerId).NotNull().WithMessage("CustomerId is required");
         RuleFor(x => x.Order.OrderItems).NotEmpty().WithMessage("OrderItems should not be empty");
+        RuleFor(x => x.Order.ShippingAddress).NotNull().SetValidator(new AddressDtoValidator());
+        RuleFor(x => x.Order.BillingAddress).NotNull().SetValidator(new AddressDtoValidator());
+        RuleFor(x => x.Order.Payment).NotNull().SetValidator(new PaymentDtoValidator());
     }
 }
