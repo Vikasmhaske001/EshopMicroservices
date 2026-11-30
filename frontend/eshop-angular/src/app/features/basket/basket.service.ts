@@ -48,7 +48,6 @@ export class BasketService {
       } else {
         cart.items.push({
           quantity,
-          color: '', // the catalog has no color/variant concept - this field is vestigial
           price: product.price,
           discountAmount: 0, // recalculated server-side from Discount.Grpc on every store
           effectivePrice: product.price,

@@ -16,7 +16,7 @@ public class GetBasketQueryHandler(IBasketRepository repository)
         }
         catch (BasketNotFoundException)
         {
-            return new GetBasketResult(new ShoppingCart(query.UserName));
+            return new GetBasketResult(new ShoppingCart { UserName = query.UserName });
         }
     }
 }
