@@ -55,8 +55,8 @@ describe('BasketService', () => {
       cart: {
         ...emptyCart(),
         items: [
-          { quantity: 2, color: '', price: 10, discountAmount: 0, effectivePrice: 10, productId: 'a', productName: 'A' },
-          { quantity: 3, color: '', price: 10, discountAmount: 0, effectivePrice: 10, productId: 'b', productName: 'B' },
+          { quantity: 2, price: 10, discountAmount: 0, effectivePrice: 10, productId: 'a', productName: 'A' },
+          { quantity: 3, price: 10, discountAmount: 0, effectivePrice: 10, productId: 'b', productName: 'B' },
         ],
       },
     });
@@ -77,7 +77,6 @@ describe('BasketService', () => {
     expect(postReq.request.body.cart.items).toEqual([
       {
         quantity: 1,
-        color: '',
         price: 100,
         discountAmount: 0,
         effectivePrice: 100,
@@ -94,7 +93,6 @@ describe('BasketService', () => {
         items: [
           {
             quantity: 1,
-            color: '',
             price: 100,
             discountAmount: 0,
             effectivePrice: 100,
@@ -117,7 +115,6 @@ describe('BasketService', () => {
         items: [
           {
             quantity: 1,
-            color: '',
             price: 100,
             discountAmount: 0,
             effectivePrice: 100,
@@ -132,7 +129,6 @@ describe('BasketService', () => {
     expect(postReq.request.body.cart.items).toEqual([
       {
         quantity: 3,
-        color: '',
         price: 100,
         discountAmount: 0,
         effectivePrice: 100,
@@ -154,7 +150,6 @@ describe('BasketService', () => {
         items: [
           {
             quantity: 1,
-            color: '',
             price: 100,
             discountAmount: 0,
             effectivePrice: 100,

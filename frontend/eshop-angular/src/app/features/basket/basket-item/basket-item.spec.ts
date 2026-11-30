@@ -14,7 +14,6 @@ describe('BasketItem', () => {
     fixture = TestBed.createComponent(BasketItem);
     fixture.componentRef.setInput('item', {
       quantity: 2,
-      color: '',
       price: 10,
       discountAmount: 1,
       effectivePrice: 9,

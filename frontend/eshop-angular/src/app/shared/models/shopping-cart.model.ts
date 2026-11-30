@@ -1,6 +1,5 @@
 export interface ShoppingCartItem {
   quantity: number;
-  color: string;
   price: number;
   discountAmount: number;
   effectivePrice: number;
