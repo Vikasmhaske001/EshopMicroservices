@@ -16,10 +16,6 @@ public class GetBasketQueryHandler(IBasketRepository repository)
         }
         catch (BasketNotFoundException)
         {
-            // A user who has never added anything is a normal state, not an error - return an
-            // empty cart instead of 404 so callers don't have to special-case "no basket yet"
-            // versus a real failure. StoreBasket/DeleteBasket/Checkout still require a basket to
-            // exist and are unaffected - only this read path is lenient.
             return new GetBasketResult(new ShoppingCart(query.UserName));
         }
     }

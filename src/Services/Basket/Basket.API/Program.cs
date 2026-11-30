@@ -15,9 +15,6 @@ builder.AddSerilogDefaults("Basket.API");
 var assembly = typeof(Program).Assembly;
 builder.Services.AddCarter();
 builder.Services.AddHttpContextAccessor();
-
-// Basket holds per-user data, so every endpoint here requires a valid JWT; ownership within
-// that (which basket) is enforced per-endpoint via BasketOwnership.
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
 builder.Services.AddMediatR(config =>
@@ -27,10 +24,6 @@ builder.Services.AddMediatR(config =>
     config.AddOpenBehavior(typeof(LoggingBehavior<,>));
 });
 
-// Was missing entirely: StoreBasketCommandValidator/CheckoutBasketCommandValidator existed but
-// were never registered, so ValidationBehavior resolved an empty validator list and validated
-// nothing (e.g. an empty UserName would have sailed through FluentValidation, though it still
-// happened to fail later via other checks).
 builder.Services.AddValidatorsFromAssembly(assembly);
 
 builder.Services.AddMarten(opts =>
@@ -47,7 +40,6 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration.GetConnectionString("Redis");
 });
 
-//Grpc Services
 builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(options =>
 {
     options.Address = new Uri(builder.Configuration["GrpcSettings:DiscountUrl"]!);

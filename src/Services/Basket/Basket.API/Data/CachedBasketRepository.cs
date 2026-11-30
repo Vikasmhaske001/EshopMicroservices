@@ -7,8 +7,6 @@ public class CachedBasketRepository
     (IBasketRepository repository, IDistributedCache cache, IConfiguration configuration)
     : IBasketRepository
 {
-    // Sliding expiration: an active shopper keeps their basket alive, an abandoned one is
-    // reclaimed. Without this, cached baskets live in Redis forever.
     private readonly DistributedCacheEntryOptions _cacheOptions = new()
     {
         SlidingExpiration = TimeSpan.FromMinutes(

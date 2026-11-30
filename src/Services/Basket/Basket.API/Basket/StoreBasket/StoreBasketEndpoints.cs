@@ -11,8 +11,6 @@ public class StoreBasketEndpoints : ICarterModule
     {
         app.MapPost("/basket", async (StoreBasketRequest request, ClaimsPrincipal user, ISender sender) =>
         {
-            // Whatever UserName the client sent is overwritten with the caller's own identity -
-            // there is no way to store a basket on someone else's behalf.
             request.Cart.UserName = user.GetUserName();
 
             var command = request.Adapt<StoreBasketCommand>();

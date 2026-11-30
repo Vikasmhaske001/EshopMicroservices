@@ -8,8 +8,6 @@ public class GetBasketEndpoints : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        // No route parameter: the basket touched is always the caller's own, derived from the
-        // JWT rather than a client-suppliable value.
         app.MapGet("/basket", async (ClaimsPrincipal user, ISender sender) =>
         {
             var result = await sender.Send(new GetBasketQuery(user.GetUserName()));
