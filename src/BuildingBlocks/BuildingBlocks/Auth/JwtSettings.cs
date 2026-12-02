@@ -10,7 +10,7 @@ public class JwtSettings
   
     public string Key { get; set; } = default!;
 
-    public int ExpirationMinutes { get; set; } = 15;
+    public int ExpirationMinutes { get; set; } = 1440;
 
     public int RefreshTokenExpirationDays { get; set; } = 7;
 }
