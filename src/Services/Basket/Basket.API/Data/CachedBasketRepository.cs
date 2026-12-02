@@ -1,44 +1,69 @@
-﻿using Microsoft.Extensions.Caching.Distributed;
-using System.Text.Json;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace Basket.API.Data;
 
-public class CachedBasketRepository
-    (IBasketRepository repository, IDistributedCache cache, IConfiguration configuration)
-    : IBasketRepository
+public class CachedBasketRepository : IBasketRepository
 {
-    private readonly DistributedCacheEntryOptions _cacheOptions = new()
+    private readonly IBasketRepository _repository;
+    private readonly IDistributedCache _cache;
+    private readonly DistributedCacheEntryOptions _cacheOptions;
+
+    public CachedBasketRepository(
+        IBasketRepository repository,
+        IDistributedCache cache,
+        IConfiguration configuration)
     {
-        SlidingExpiration = TimeSpan.FromMinutes(
-            configuration.GetValue<int?>("BasketSettings:ExpirationMinutes") ?? 30)
-    };
+        _repository = repository;
+        _cache = cache;
+
+        int minutes = configuration.GetValue<int>("BasketSettings:ExpirationMinutes", 30);
+
+        _cacheOptions = new DistributedCacheEntryOptions
+        {
+            SlidingExpiration = TimeSpan.FromMinutes(minutes)
+        };
+    }
 
     public async Task<ShoppingCart> GetBasket(string userName, CancellationToken cancellationToken = default)
     {
-        var cachedBasket = await cache.GetStringAsync(userName, cancellationToken);
-        if (!string.IsNullOrEmpty(cachedBasket))
-            return JsonSerializer.Deserialize<ShoppingCart>(cachedBasket)!;
+        string? cachedJson = await _cache.GetStringAsync(userName, cancellationToken);
 
-        var basket = await repository.GetBasket(userName, cancellationToken);
-        await cache.SetStringAsync(userName, JsonSerializer.Serialize(basket), _cacheOptions, cancellationToken);
+        if (!string.IsNullOrEmpty(cachedJson))
+        {
+            ShoppingCart? cachedBasket = JsonSerializer.Deserialize<ShoppingCart>(cachedJson);
+
+            if (cachedBasket != null)
+            {
+                return cachedBasket;
+            }
+        }
+
+        ShoppingCart basket = await _repository.GetBasket(userName, cancellationToken);
+
+        await SaveToCache(basket, cancellationToken);
+
         return basket;
     }
 
-    public async Task<ShoppingCart> StoreBasket(ShoppingCart basket, CancellationToken cancellationToken = default)
+    public async Task StoreBasket(ShoppingCart basket, CancellationToken cancellationToken = default)
     {
-        await repository.StoreBasket(basket, cancellationToken);
+        await _repository.StoreBasket(basket, cancellationToken);
 
-        await cache.SetStringAsync(basket.UserName, JsonSerializer.Serialize(basket), _cacheOptions, cancellationToken);
-
-        return basket;
+        await SaveToCache(basket, cancellationToken);
     }
 
-    public async Task<bool> DeleteBasket(string userName, CancellationToken cancellationToken = default)
+    public async Task DeleteBasket(string userName, CancellationToken cancellationToken = default)
     {
-        await repository.DeleteBasket(userName, cancellationToken);
+        await _repository.DeleteBasket(userName, cancellationToken);
 
-        await cache.RemoveAsync(userName, cancellationToken);
+        await _cache.RemoveAsync(userName, cancellationToken);
+    }
 
-        return true;
+    private async Task SaveToCache(ShoppingCart basket, CancellationToken cancellationToken)
+    {
+        string json = JsonSerializer.Serialize(basket);
+
+        await _cache.SetStringAsync(basket.UserName, json, _cacheOptions, cancellationToken);
     }
 }

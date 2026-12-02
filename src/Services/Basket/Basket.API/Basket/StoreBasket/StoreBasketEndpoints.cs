@@ -2,7 +2,9 @@ using System.Security.Claims;
 using BuildingBlocks.Auth;
 
 namespace Basket.API.Basket.StoreBasket;
+
 public record StoreBasketRequest(ShoppingCart Cart);
+
 public record StoreBasketResponse(string UserName);
 
 public class StoreBasketEndpoints : ICarterModule
@@ -11,13 +13,18 @@ public class StoreBasketEndpoints : ICarterModule
     {
         app.MapPost("/basket", async (StoreBasketRequest request, ClaimsPrincipal user, ISender sender) =>
         {
+            if (request.Cart == null)
+            {
+                throw new BadRequestException("Cart is required.");
+            }
+
             request.Cart.UserName = user.GetUserName();
 
-            var command = request.Adapt<StoreBasketCommand>();
+            StoreBasketCommand command = new StoreBasketCommand(request.Cart);
 
-            var result = await sender.Send(command);
+            StoreBasketResult result = await sender.Send(command);
 
-            var response = result.Adapt<StoreBasketResponse>();
+            StoreBasketResponse response = new StoreBasketResponse(result.UserName);
 
             return Results.Created("/basket", response);
         })

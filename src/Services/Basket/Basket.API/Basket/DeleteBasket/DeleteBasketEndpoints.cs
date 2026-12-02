@@ -11,9 +11,11 @@ public class DeleteBasketEndpoints : ICarterModule
     {
         app.MapDelete("/basket", async (ClaimsPrincipal user, ISender sender) =>
         {
-            var result = await sender.Send(new DeleteBasketCommand(user.GetUserName()));
+            string userName = user.GetUserName();
 
-            var response = result.Adapt<DeleteBasketResponse>();
+            DeleteBasketResult result = await sender.Send(new DeleteBasketCommand(userName));
+
+            DeleteBasketResponse response = new DeleteBasketResponse(result.IsSuccess);
 
             return Results.Ok(response);
         })
@@ -21,7 +23,6 @@ public class DeleteBasketEndpoints : ICarterModule
         .WithName("DeleteBasket")
         .Produces<DeleteBasketResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .ProducesProblem(StatusCodes.Status404NotFound)
         .WithSummary("Delete Basket")
         .WithDescription("Delete the authenticated user's basket");
     }
