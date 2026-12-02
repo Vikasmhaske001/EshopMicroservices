@@ -1,18 +1,15 @@
-﻿using BuildingBlocks.Logging;
+﻿using Basket.API.Dtos;
+using BuildingBlocks.Logging;
 using BuildingBlocks.Messaging.Events;
 using MassTransit;
-using Basket.API.Dtos;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace Basket.API.Basket.CheckoutBasket;
 
-public record CheckoutBasketCommand(BasketCheckoutDto BasketCheckoutDto)
-    : ICommand<CheckoutBasketResult>;
+public record CheckoutBasketCommand(BasketCheckoutDto BasketCheckoutDto) : ICommand<CheckoutBasketResult>;
+
 public record CheckoutBasketResult(bool IsSuccess);
 
-public class CheckoutBasketCommandValidator
-    : AbstractValidator<CheckoutBasketCommand>
+public class CheckoutBasketCommandValidator : AbstractValidator<CheckoutBasketCommand>
 {
     public CheckoutBasketCommandValidator()
     {
@@ -21,74 +18,119 @@ public class CheckoutBasketCommandValidator
     }
 }
 
-public class CheckoutBasketCommandHandler
-    (IBasketRepository repository, IPublishEndpoint publishEndpoint,
-     IHttpContextAccessor httpContextAccessor, ILogger<CheckoutBasketCommandHandler> logger)
-    : ICommandHandler<CheckoutBasketCommand, CheckoutBasketResult>
+public class CheckoutBasketCommandHandler : ICommandHandler<CheckoutBasketCommand, CheckoutBasketResult>
 {
+    private readonly IBasketRepository _repository;
+    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly ILogger<CheckoutBasketCommandHandler> _logger;
+
+    public CheckoutBasketCommandHandler(
+        IBasketRepository repository,
+        IPublishEndpoint publishEndpoint,
+        IHttpContextAccessor httpContextAccessor,
+        ILogger<CheckoutBasketCommandHandler> logger)
+    {
+        _repository = repository;
+        _publishEndpoint = publishEndpoint;
+        _httpContextAccessor = httpContextAccessor;
+        _logger = logger;
+    }
+
     public async Task<CheckoutBasketResult> Handle(CheckoutBasketCommand command, CancellationToken cancellationToken)
     {
-        logger.LogInformation("Checkout started for {UserName}", command.BasketCheckoutDto.UserName);
+        BasketCheckoutDto dto = command.BasketCheckoutDto;
 
-        var basket = await repository.GetBasket(command.BasketCheckoutDto.UserName, cancellationToken);
-        if (basket == null)
+        _logger.LogInformation("Checkout started for {UserName}", dto.UserName);
+
+        ShoppingCart basket = await _repository.GetBasket(dto.UserName, cancellationToken);
+
+        ValidateBasket(basket);
+
+        Guid checkoutEventId = await GetOrCreateCheckoutEventId(basket, cancellationToken);
+
+        BasketCheckoutEvent checkoutEvent = BuildEvent(dto, basket, checkoutEventId);
+
+        string? correlationId = _httpContextAccessor.HttpContext?.GetCorrelationId();
+
+        await _publishEndpoint.Publish(checkoutEvent, context =>
         {
-            return new CheckoutBasketResult(false);
-        }
-        ValidateBasketForCheckout(basket);
-
-        var isRetryOfPublishedCheckout = basket.CheckoutEventId is not null;
-        var checkoutEventId = basket.CheckoutEventId ?? Guid.NewGuid();
-
-        if (!isRetryOfPublishedCheckout)
-        {
-            
-            basket.CheckoutEventId = checkoutEventId;
-            await repository.StoreBasket(basket, cancellationToken);
-        }
-
-        var eventMessage = command.BasketCheckoutDto.Adapt<BasketCheckoutEvent>();
-        eventMessage = eventMessage with { Id = checkoutEventId };
-        eventMessage.TotalPrice = basket.TotalPrice;   
-        eventMessage.Items = basket.Items
-            .Select(item => new BasketCheckoutItem
-            {
-                ProductId = item.ProductId,
-                ProductName = item.ProductName,
-                Quantity = item.Quantity,
-                Price = item.EffectivePrice
-            })
-            .ToList();
-
-     
-        var correlationId = httpContextAccessor.HttpContext?.GetCorrelationId();
-
-        await publishEndpoint.Publish(eventMessage, context =>
-        {
-            if (correlationId is not null)
+            if (correlationId != null)
             {
                 context.Headers.Set(CorrelationIdMiddleware.HeaderName, correlationId);
             }
         }, cancellationToken);
 
-        logger.LogInformation("Checkout event published {EventId} for {UserName}",
-            checkoutEventId, command.BasketCheckoutDto.UserName);
+        _logger.LogInformation("Checkout event published {EventId} for {UserName}", checkoutEventId, dto.UserName);
 
-        await repository.DeleteBasket(command.BasketCheckoutDto.UserName, cancellationToken);
+        await _repository.DeleteBasket(dto.UserName, cancellationToken);
 
-        logger.LogInformation("Basket deleted for {UserName}", command.BasketCheckoutDto.UserName);
+        _logger.LogInformation("Basket deleted for {UserName}", dto.UserName);
 
         return new CheckoutBasketResult(true);
     }
 
-    private static void ValidateBasketForCheckout(ShoppingCart basket)
+    private async Task<Guid> GetOrCreateCheckoutEventId(ShoppingCart basket, CancellationToken cancellationToken)
+    {
+        if (basket.CheckoutEventId != null)
+        {
+            return basket.CheckoutEventId.Value;
+        }
+
+        Guid newEventId = Guid.NewGuid();
+
+        basket.CheckoutEventId = newEventId;
+        await _repository.StoreBasket(basket, cancellationToken);
+
+        return newEventId;
+    }
+
+    private static BasketCheckoutEvent BuildEvent(BasketCheckoutDto dto, ShoppingCart basket, Guid checkoutEventId)
+    {
+        BasketCheckoutEvent checkoutEvent = new BasketCheckoutEvent
+        {
+            Id = checkoutEventId,
+            UserName = dto.UserName,
+            CustomerId = dto.CustomerId,
+            TotalPrice = basket.TotalPrice,
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            EmailAddress = dto.EmailAddress,
+            AddressLine = dto.AddressLine,
+            Country = dto.Country,
+            State = dto.State,
+            ZipCode = dto.ZipCode,
+            CardName = dto.CardName,
+            CardNumber = dto.CardNumber,
+            Expiration = dto.Expiration,
+            CVV = dto.CVV,
+            PaymentMethod = dto.PaymentMethod
+        };
+
+        foreach (ShoppingCartItem item in basket.Items)
+        {
+            BasketCheckoutItem checkoutItem = new BasketCheckoutItem
+            {
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                Quantity = item.Quantity,
+                Price = item.EffectivePrice
+            };
+
+            checkoutEvent.Items.Add(checkoutItem);
+        }
+
+        return checkoutEvent;
+    }
+
+    private static void ValidateBasket(ShoppingCart basket)
     {
         if (basket.Items.Count == 0)
         {
             throw new BadRequestException("Basket is empty and cannot be checked out.");
         }
 
-        foreach (var item in basket.Items)
+        foreach (ShoppingCartItem item in basket.Items)
         {
             if (item.ProductId == Guid.Empty)
             {
