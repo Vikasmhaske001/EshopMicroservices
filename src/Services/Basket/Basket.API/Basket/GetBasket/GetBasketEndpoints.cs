@@ -2,6 +2,7 @@ using System.Security.Claims;
 using BuildingBlocks.Auth;
 
 namespace Basket.API.Basket.GetBasket;
+
 public record GetBasketResponse(ShoppingCart Cart);
 
 public class GetBasketEndpoints : ICarterModule
@@ -10,11 +11,13 @@ public class GetBasketEndpoints : ICarterModule
     {
         app.MapGet("/basket", async (ClaimsPrincipal user, ISender sender) =>
         {
-            var result = await sender.Send(new GetBasketQuery(user.GetUserName()));
+            string userName = user.GetUserName();
 
-            var respose = result.Adapt<GetBasketResponse>();
+            GetBasketResult result = await sender.Send(new GetBasketQuery(userName));
 
-            return Results.Ok(respose);
+            GetBasketResponse response = new GetBasketResponse(result.Cart);
+
+            return Results.Ok(response);
         })
         .RequireAuthorization()
         .WithName("GetBasket")
