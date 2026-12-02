@@ -6,52 +6,52 @@ using BuildingBlocks.Messaging.MassTransit;
 using BuildingBlocks.Swagger;
 using Discount.Grpc;
 using HealthChecks.UI.Client;
-using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+string databaseConnection = builder.Configuration.GetConnectionString("Database")!;
+string redisConnection = builder.Configuration.GetConnectionString("Redis")!;
+string discountUrl = builder.Configuration["GrpcSettings:DiscountUrl"]!;
 
 builder.AddSerilogDefaults("Basket.API");
 
-var assembly = typeof(Program).Assembly;
 builder.Services.AddCarter();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
+
 builder.Services.AddMediatR(config =>
 {
-    config.RegisterServicesFromAssembly(assembly);
+    config.RegisterServicesFromAssembly(typeof(Program).Assembly);
     config.AddOpenBehavior(typeof(ValidationBehavior<,>));
     config.AddOpenBehavior(typeof(LoggingBehavior<,>));
 });
 
-builder.Services.AddValidatorsFromAssembly(assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
-builder.Services.AddMarten(opts =>
+builder.Services.AddMarten(options =>
 {
-    opts.Connection(builder.Configuration.GetConnectionString("Database")!);
-    opts.Schema.For<ShoppingCart>().Identity(x => x.UserName);
+    options.Connection(databaseConnection);
+    options.Schema.For<ShoppingCart>().Identity(cart => cart.UserName);
 }).UseLightweightSessions();
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnection;
+});
 
 builder.Services.AddScoped<IBasketRepository, BasketRepository>();
 builder.Services.Decorate<IBasketRepository, CachedBasketRepository>();
 
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
-});
-
 builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(options =>
 {
-    options.Address = new Uri(builder.Configuration["GrpcSettings:DiscountUrl"]!);
+    options.Address = new Uri(discountUrl);
 })
 .ConfigurePrimaryHttpMessageHandler(() =>
 {
-    var handler = new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback =
-        HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-    };
-
+    HttpClientHandler handler = new HttpClientHandler();
+    handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
     return handler;
 });
 
@@ -60,28 +60,23 @@ builder.Services.AddMessageBroker(builder.Configuration);
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 
 builder.Services.AddHealthChecks()
-    .AddNpgSql(builder.Configuration.GetConnectionString("Database")!)
-    .AddRedis(builder.Configuration.GetConnectionString("Redis")!);
+    .AddNpgSql(databaseConnection)
+    .AddRedis(redisConnection);
 
 builder.Services.AddSwaggerWithJwtAuth("Basket.API");
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 app.UseCorrelationId();
-
+app.UseExceptionHandler(options => { });
 app.UseSwaggerWithUi();
-
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapCarter();
 
-app.UseExceptionHandler(opt =>{});
-
-app.UseHealthChecks("/health",
-    new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-    {
-        ResponseWriter= UIResponseWriter.WriteHealthCheckUIResponse
-    });
+HealthCheckOptions healthOptions = new HealthCheckOptions();
+healthOptions.ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse;
+app.UseHealthChecks("/health", healthOptions);
 
 app.Run();
