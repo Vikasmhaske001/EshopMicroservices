@@ -1,7 +1,7 @@
 ﻿using BuildingBlocks.Auth;
 using BuildingBlocks.Logging;
 using BuildingBlocks.Swagger;
-using Catalog.API.Data;
+using Catalog.Api.Data;
 using HealthChecks.UI.Client;
 
 var builder = WebApplication.CreateBuilder(args);
