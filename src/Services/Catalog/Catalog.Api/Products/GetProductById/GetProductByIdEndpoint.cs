@@ -1,30 +1,25 @@
-﻿
-namespace Catalog.Api.Products.GetProductById
+﻿namespace Catalog.Api.Products.GetProductById;
+
+public record GetProductByIdResponse(Product Product);
+
+public class GetProductByIdEndpoint : ICarterModule
 {
-
-    public record GetProductByIdResponse(Product Product);
-
-    public class GetProductByIdEndpoint : ICarterModule
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        public void AddRoutes(IEndpointRouteBuilder app)
+        app.MapGet("/products/{id}", async (Guid id, ISender sender) =>
         {
+            GetProductByIdQuery query = new GetProductByIdQuery(id);
 
-            app.MapGet("/products/{id}", async (Guid id, ISender sender) =>
-            {
-                var result = await sender.Send(new GetProductByIdQuery(id));
+            GetProductByIdResult result = await sender.Send(query);
 
-                var response = result.Adapt<GetProductByIdResponse>();
+            GetProductByIdResponse response = new GetProductByIdResponse(result.Product);
 
-                return Results.Ok(response);
-
-            })
-
+            return Results.Ok(response);
+        })
         .WithName("GetProductById")
         .Produces<GetProductByIdResponse>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound)
         .WithSummary("Get Product By Id")
         .WithDescription("Get Product By Id");
-
-        }
     }
 }
