@@ -1,33 +1,31 @@
-﻿namespace Catalog.Api.Products.DeleteProduct
+﻿namespace Catalog.Api.Products.DeleteProduct;
+
+public record DeleteProductCommand(Guid Id) : ICommand<DeleteProductResult>;
+
+public record DeleteProductResult(bool IsSuccess);
+
+public class DeleteProductCommandValidator : AbstractValidator<DeleteProductCommand>
 {
-
-    public record DeleteProductCommand(Guid Id)
-        : ICommand<DeleteProductResult>;
-
-    public record DeleteProductResult(bool IsSuccess);
-
-    public class DeleteProductCommandValidator : AbstractValidator<DeleteProductCommand>
+    public DeleteProductCommandValidator()
     {
-        public DeleteProductCommandValidator()
-        {
-            RuleFor(x => x.Id).NotEmpty().WithMessage("Product id is required");
-        }
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Product id is required");
     }
-    internal class DeleteProductCommandHandler
-        (IDocumentSession session)
-        : ICommandHandler<DeleteProductCommand, DeleteProductResult>
+}
+
+public class DeleteProductCommandHandler : ICommandHandler<DeleteProductCommand, DeleteProductResult>
+{
+    private readonly IDocumentSession _session;
+
+    public DeleteProductCommandHandler(IDocumentSession session)
     {
+        _session = session;
+    }
 
-        public async Task<DeleteProductResult> Handle(
-                DeleteProductCommand command,
-                CancellationToken cancellationToken)
-        {
-            session.Delete<Product>(command.Id);
+    public async Task<DeleteProductResult> Handle(DeleteProductCommand command, CancellationToken cancellationToken)
+    {
+        _session.Delete<Product>(command.Id);
+        await _session.SaveChangesAsync(cancellationToken);
 
-            await session.SaveChangesAsync(cancellationToken);
-
-            return new DeleteProductResult(true);
-        }
-
+        return new DeleteProductResult(true);
     }
 }

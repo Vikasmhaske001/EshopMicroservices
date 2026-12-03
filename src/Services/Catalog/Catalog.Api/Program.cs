@@ -1,68 +1,73 @@
 ﻿using BuildingBlocks.Auth;
+using BuildingBlocks.Behaviors;
+using BuildingBlocks.Exceptions.Handler;
 using BuildingBlocks.Logging;
 using BuildingBlocks.Swagger;
 using Catalog.Api.Data;
 using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+string databaseConnection = builder.Configuration.GetConnectionString("Database")!;
 
 builder.AddSerilogDefaults("Catalog.Api");
 
+builder.Services.AddCarter();
 builder.Services.AddJwtAuthentication(builder.Configuration);
-builder.Services.AddAuthorization(options =>
-    options.AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy.RequireRole(AppRoles.Admin)));
 
-var assembly = typeof(Program).Assembly;
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy.RequireRole(AppRoles.Admin));
+});
+
 builder.Services.AddMediatR(config =>
 {
-    config.RegisterServicesFromAssembly(assembly);
+    config.RegisterServicesFromAssembly(typeof(Program).Assembly);
     config.AddOpenBehavior(typeof(ValidationBehavior<,>));
     config.AddOpenBehavior(typeof(LoggingBehavior<,>));
 });
 
-builder.Services.AddCarter();
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
-builder.Services.AddValidatorsFromAssembly(assembly);
-
-builder.Services.AddMarten(opts =>
+builder.Services.AddMarten(options =>
 {
-    opts.Connection(builder.Configuration.GetConnectionString("Database")!);
+    options.Connection(databaseConnection);
 }).UseLightweightSessions();
 
-if(builder.Environment.IsDevelopment())
+if (builder.Environment.IsDevelopment())
+{
     builder.Services.InitializeMartenWith<CatalogInitialData>();
+}
 
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddHealthChecks().AddNpgSql(builder.Configuration.GetConnectionString("Database")!);
+builder.Services.AddHealthChecks()
+    .AddNpgSql(databaseConnection);
 
 builder.Services.AddSwaggerWithJwtAuth("Catalog.Api");
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 app.UseCorrelationId();
-
+app.UseExceptionHandler();
 app.UseSwaggerWithUi();
 
-app.UseStaticFiles(new StaticFileOptions
+StaticFileOptions staticFileOptions = new StaticFileOptions();
+staticFileOptions.OnPrepareResponse = context =>
 {
-    OnPrepareResponse = context =>
-        context.Context.Response.Headers.CacheControl = "public,max-age=86400"
-});
+    context.Context.Response.Headers.CacheControl = "public,max-age=86400";
+};
+app.UseStaticFiles(staticFileOptions);
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapCarter();
 
-app.UseExceptionHandler();
-
-app.UseHealthChecks("/health",
-    
-    new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-    {
-        ResponseWriter= UIResponseWriter.WriteHealthCheckUIResponse
-    });
+HealthCheckOptions healthOptions = new HealthCheckOptions();
+healthOptions.ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse;
+app.UseHealthChecks("/health", healthOptions);
 
 app.Run();

@@ -1,33 +1,28 @@
-﻿namespace Catalog.Api.Products.DeleteProduct
+﻿using BuildingBlocks.Auth;
+
+namespace Catalog.Api.Products.DeleteProduct;
+
+public record DeleteProductResponse(bool IsSuccess);
+
+public class DeleteProductEndpoint : ICarterModule
 {
-
-    public record DeleteProductResponse(bool IsSuccess);
-
-    public class DeleteProductEndpoint : ICarterModule
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        public void AddRoutes(IEndpointRouteBuilder app)
+        app.MapDelete("/products/{id}", async (Guid id, ISender sender) =>
         {
-            app.MapDelete("/products/{id}",
-                async (Guid id, ISender sender) =>
-                {
+            DeleteProductCommand command = new DeleteProductCommand(id);
 
-                    var result = await sender.Send(
-                                       new DeleteProductCommand(id));
+            DeleteProductResult result = await sender.Send(command);
 
-                    var response =
-                        result.Adapt<DeleteProductResponse>();
+            DeleteProductResponse response = new DeleteProductResponse(result.IsSuccess);
 
-                    return Results.Ok(response);
-                })
-            .WithName("DeleteProduct")
-            .Produces<DeleteProductResponse>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .RequireAuthorization(BuildingBlocks.Auth.AuthorizationPolicies.AdminOnly)
-            .WithSummary("Delete Product")
-            .WithDescription("Delete Product");
-
-        }
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+        .WithName("DeleteProduct")
+        .Produces<DeleteProductResponse>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .WithSummary("Delete Product")
+        .WithDescription("Delete Product");
     }
-
 }
