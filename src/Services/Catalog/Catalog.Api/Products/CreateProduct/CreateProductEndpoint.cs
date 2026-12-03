@@ -1,30 +1,35 @@
-﻿namespace Catalog.Api.Products.CreateProduct
+﻿using BuildingBlocks.Auth;
+
+namespace Catalog.Api.Products.CreateProduct;
+
+public record CreateProductRequest(string Name, List<string> Categories, string Description, string ImageFile, decimal Price);
+
+public record CreateProductResponse(Guid Id);
+
+public class CreateProductEndpoint : ICarterModule
 {
-    public record CreateProductRequest(string Name, List<string> Categories, string Description, string ImageFile, decimal Price);
-    public record CreateProductResponse(Guid Id);
-    public class CreateProductEndpoint : ICarterModule
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        public void AddRoutes(IEndpointRouteBuilder app)
+        app.MapPost("/products", async (CreateProductRequest request, ISender sender) =>
         {
-            app.MapPost("/products",
-                async (CreateProductRequest request, ISender sender) =>
-            {
-                var command = request.Adapt<CreateProductCommand>();
+            CreateProductCommand command = new CreateProductCommand(
+                request.Name,
+                request.Categories,
+                request.Description,
+                request.ImageFile,
+                request.Price);
 
-                var result = await sender.Send(command);
+            CreateProductResult result = await sender.Send(command);
 
-                var response= result.Adapt<CreateProductResponse>();
+            CreateProductResponse response = new CreateProductResponse(result.Id);
 
-                return Results.Created($"/products/{response.Id}", response);
-
-            })
-                .WithName("CreateProduct")
-                .Produces<CreateProductResponse>()
-                .ProducesProblem(StatusCodes.Status400BadRequest)
-                .RequireAuthorization(BuildingBlocks.Auth.AuthorizationPolicies.AdminOnly)
-                .WithSummary("Create a new product")
-                .WithDescription("Creates a new product with the provided details and returns the created product's ID.");
-
-        }
+            return Results.Created($"/products/{response.Id}", response);
+        })
+        .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+        .WithName("CreateProduct")
+        .Produces<CreateProductResponse>(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .WithSummary("Create a new product")
+        .WithDescription("Creates a new product with the provided details and returns the created product's ID.");
     }
 }
