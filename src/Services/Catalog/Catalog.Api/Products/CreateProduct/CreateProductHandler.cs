@@ -1,10 +1,25 @@
 ﻿namespace Catalog.Api.Products.CreateProduct;
 
+#region Command and Result
+
+/// <summary>
+/// The data needed to create a new product.
+/// </summary>
 public record CreateProductCommand(string Name, List<string> Categories, string Description, string ImageFile, decimal Price)
     : ICommand<CreateProductResult>;
 
+/// <summary>
+/// The result of creating a product: the id of the new product.
+/// </summary>
 public record CreateProductResult(Guid Id);
 
+#endregion
+
+#region Validation
+
+/// <summary>
+/// Checks the command before the handler runs. A failed rule returns 400 Bad Request.
+/// </summary>
 public class CreateProductCommandValidator : AbstractValidator<CreateProductCommand>
 {
     public CreateProductCommandValidator()
@@ -17,6 +32,13 @@ public class CreateProductCommandValidator : AbstractValidator<CreateProductComm
     }
 }
 
+#endregion
+
+#region Handler
+
+/// <summary>
+/// Creates a new product and saves it to the database.
+/// </summary>
 public class CreateProductCommandHandler : ICommandHandler<CreateProductCommand, CreateProductResult>
 {
     private readonly IDocumentSession _session;
@@ -26,6 +48,9 @@ public class CreateProductCommandHandler : ICommandHandler<CreateProductCommand,
         _session = session;
     }
 
+    /// <summary>
+    /// Builds the product from the command, saves it, and returns its new id.
+    /// </summary>
     public async Task<CreateProductResult> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {
         Product product = new Product();
@@ -41,3 +66,5 @@ public class CreateProductCommandHandler : ICommandHandler<CreateProductCommand,
         return new CreateProductResult(product.Id);
     }
 }
+
+#endregion
