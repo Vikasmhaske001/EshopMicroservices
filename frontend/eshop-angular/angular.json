@@ -68,7 +68,8 @@
               "buildTarget": "eshop-angular:build:production"
             },
             "development": {
-              "buildTarget": "eshop-angular:build:development"
+              "buildTarget": "eshop-angular:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

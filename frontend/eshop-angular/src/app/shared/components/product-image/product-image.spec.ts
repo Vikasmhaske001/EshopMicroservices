@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductImage, artKindForCategory } from './product-image';
+import { environment } from '../../../../environments/environment';
 
 describe('artKindForCategory', () => {
   it('maps the four seeded categories', () => {
@@ -57,7 +58,7 @@ describe('ProductImage', () => {
 
   it('builds the photo URL from the stored file name', () => {
     const img = el(create({ category: 'Camera', imageFile: 'lumix.jpg' })).querySelector('img');
-    expect(img?.getAttribute('src')).toBe('http://localhost:6004/catalog-service/images/products/lumix.jpg');
+    expect(img?.getAttribute('src')).toBe(`${environment.apiBaseUrl}/catalog-service/images/products/lumix.jpg`);
   });
 
   it('encodes unusual file names', () => {

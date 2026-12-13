@@ -16,8 +16,16 @@ public class CorrelationIdMiddleware(RequestDelegate next)
             : Guid.NewGuid().ToString();
 
         context.Request.Headers[HeaderName] = correlationId;
-        context.Response.Headers[HeaderName] = correlationId;
         context.Items[HeaderName] = correlationId;
+
+        // Set (overwrite) the response header only as the response starts. At the gateway that is
+        // after YARP has copied the downstream service's headers, which already carry the same id,
+        // so the client gets exactly one X-Correlation-Id instead of two.
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers[HeaderName] = correlationId;
+            return Task.CompletedTask;
+        });
 
         using (LogContext.PushProperty("CorrelationId", correlationId))
         {

@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { BasketService } from './basket.service';
 import { API_BASE_URL } from '../../core/api/api-config';
+import { AuthService } from '../../core/auth/auth.service';
 import { Product } from '../../shared/models/product.model';
 import { ShoppingCart } from '../../shared/models/shopping-cart.model';
 
@@ -26,21 +28,28 @@ function emptyCart(): ShoppingCart {
 describe('BasketService', () => {
   let service: BasketService;
   let httpMock: HttpTestingController;
+  const authenticated = signal(true);
 
   beforeEach(() => {
     localStorage.clear();
+    authenticated.set(true);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: API_BASE_URL, useValue: API_BASE },
+        // BasketService only reads isAuthenticated - a writable signal lets each test pick
+        // signed-in (server basket) or guest (localStorage basket) and flip between them.
+        { provide: AuthService, useValue: { isAuthenticated: authenticated } },
       ],
     });
     httpMock = TestBed.inject(HttpTestingController);
-    // AuthService reports unauthenticated with no stored token, so BasketService's own
-    // constructor effect stays on the "clear the cart" branch and issues no HTTP call here.
     service = TestBed.inject(BasketService);
+
+    // The constructor effect loads the signed-in basket once; answer it so each test starts clean.
+    TestBed.tick();
+    httpMock.match(BASKET_URL).forEach((req) => req.flush({ cart: emptyCart() }));
   });
 
   afterEach(() => {
@@ -177,4 +186,70 @@ describe('BasketService', () => {
     expect(service.cart()?.items).toEqual([]);
     expect(service.itemCount()).toBe(0);
   });
+
+  describe('as a guest', () => {
+    beforeEach(() => {
+      authenticated.set(false);
+      TestBed.tick();
+    });
+
+    it('addItem() keeps the basket in localStorage and makes no API call', () => {
+      service.addItem(TEST_PRODUCT, 2).subscribe();
+      service.addItem(TEST_PRODUCT, 1).subscribe();
+
+      expect(service.itemCount()).toBe(3);
+      expect(service.cart()?.totalPrice).toBe(300);
+      expect(JSON.parse(localStorage.getItem('eshop.guestCart')!)).toEqual([
+        productLine(3),
+      ]);
+    });
+
+    it('clearBasket() forgets the guest basket without calling the API', () => {
+      service.addItem(TEST_PRODUCT).subscribe();
+      service.clearBasket().subscribe();
+
+      expect(service.itemCount()).toBe(0);
+      expect(localStorage.getItem('eshop.guestCart')).toBeNull();
+    });
+
+    it('signing in merges the guest basket into the server basket once, then clears it', () => {
+      service.addItem(TEST_PRODUCT, 2).subscribe();
+
+      authenticated.set(true);
+      TestBed.tick();
+
+      // The server basket already holds one of the same product plus another line.
+      httpMock.expectOne(BASKET_URL).flush({
+        cart: {
+          ...emptyCart(),
+          items: [
+            productLine(1),
+            { quantity: 1, price: 5, discountAmount: 0, effectivePrice: 5, productId: 'b', productName: 'B' },
+          ],
+        },
+      });
+
+      const postReq = httpMock.expectOne(BASKET_URL);
+      expect(postReq.request.method).toBe('POST');
+      expect(postReq.request.body.cart.items).toEqual([
+        productLine(3),
+        { quantity: 1, price: 5, discountAmount: 0, effectivePrice: 5, productId: 'b', productName: 'B' },
+      ]);
+      postReq.flush({ userName: 'test' });
+
+      httpMock.expectOne(BASKET_URL).flush({ cart: emptyCart() });
+      expect(localStorage.getItem('eshop.guestCart')).toBeNull();
+    });
+  });
 });
+
+function productLine(quantity: number) {
+  return {
+    quantity,
+    price: 100,
+    discountAmount: 0,
+    effectivePrice: 100,
+    productId: 'product-1',
+    productName: 'Test Product',
+  };
+}

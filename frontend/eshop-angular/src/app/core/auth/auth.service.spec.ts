@@ -34,7 +34,7 @@ describe('AuthService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        // logout() navigates to /login - without a matching route, navigateByUrl's rejected
+        // logout() may navigate to /login - without a matching route, navigateByUrl's rejected
         // promise surfaces as an unhandled rejection instead of a clean assertion failure.
         provideRouter([{ path: 'login', children: [] }]),
         { provide: API_BASE_URL, useValue: API_BASE },
@@ -97,12 +97,10 @@ describe('AuthService', () => {
     expect(localStorage.getItem('eshop.refreshToken')).toBe('refresh-token-value');
   });
 
-  it('logout() clears local storage, best-effort revokes the refresh token, and navigates to /login', () => {
+  it('logout() clears local storage and best-effort revokes the refresh token', () => {
     localStorage.setItem('eshop.accessToken', createTestToken(TEST_PAYLOAD));
     localStorage.setItem('eshop.refreshToken', 'refresh-token-value');
     const service = setup();
-    const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
 
     service.logout();
 
@@ -110,11 +108,32 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('eshop.accessToken')).toBeNull();
     expect(localStorage.getItem('eshop.refreshToken')).toBeNull();
-    expect(navigateSpy).toHaveBeenCalledWith('/login');
 
     const req = httpMock.expectOne(`${AUTH_URL}/logout`);
     expect(req.request.body).toEqual({ refreshToken: 'refresh-token-value' });
     req.flush({});
+  });
+
+  it('logout() stays on a public page such as the product list', () => {
+    const service = setup();
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/products?page=1');
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    service.logout();
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('logout() on a page that needs an account goes to /login with a way back', () => {
+    const service = setup();
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/orders/42');
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    service.logout();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/orders/42' } });
   });
 
   it('logout() does not call the API when there is no refresh token to revoke', () => {

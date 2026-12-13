@@ -2,9 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { IMAGE_BASE_URL } from '../../core/api/api-config';
+import { environment } from '../../../environments/environment';
 import { ImageCredit, ImageCredits } from './image-credits.service';
 
-const CREDITS_URL = 'http://localhost:6004/catalog-service/images/products/credits.json';
+const IMAGE_FOLDER = `${environment.apiBaseUrl}/catalog-service/images/products`;
+const CREDITS_URL = `${IMAGE_FOLDER}/credits.json`;
 
 describe('ImageCredits', () => {
   function setup() {
@@ -17,7 +19,7 @@ describe('ImageCredits', () => {
 
   it('reads credits.json from the image folder', () => {
     const { service, http } = setup();
-    expect(TestBed.inject(IMAGE_BASE_URL)).toBe('http://localhost:6004/catalog-service/images/products');
+    expect(TestBed.inject(IMAGE_BASE_URL)).toBe(IMAGE_FOLDER);
 
     const credit: ImageCredit = {
       title: 'LG G7 ThinQ.jpg',
