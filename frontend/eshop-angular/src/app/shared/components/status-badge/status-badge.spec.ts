@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { OrderStatus } from '../../models/order.model';
+
+import { OrderStatus } from '@core/models/order.model';
+
 import { StatusBadge } from './status-badge';
 
 describe('StatusBadge', () => {

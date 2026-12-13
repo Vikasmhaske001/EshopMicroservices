@@ -1,10 +1,12 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
+
+import { API_BASE_URL } from '@core/http/api-config';
+
 import { AuthService } from './auth.service';
-import { API_BASE_URL } from '../api/api-config';
 
 const API_BASE = 'http://test-api';
 const AUTH_URL = `${API_BASE}/auth-service/auth`;

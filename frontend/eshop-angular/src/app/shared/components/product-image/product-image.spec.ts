@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ProductImage, artKindForCategory } from './product-image';
-import { environment } from '../../../../environments/environment';
+
+import { environment } from '@env/environment';
+
+import { artKindForCategory,ProductImage } from './product-image';
 
 describe('artKindForCategory', () => {
   it('maps the four seeded categories', () => {

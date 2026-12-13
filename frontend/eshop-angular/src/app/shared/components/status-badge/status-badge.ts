@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { OrderStatus, getOrderStatusLabel } from '../../models/order.model';
+
+import { getOrderStatusLabel,OrderStatus } from '@core/models/order.model';
 
 /** Order status as a coloured pill: pending = mango, completed = grape, cancelled = red, draft = grey. */
 @Component({

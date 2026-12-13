@@ -1,4 +1,5 @@
-import { ErrorHandler, Injectable, inject } from '@angular/core';
+import { ErrorHandler, inject,Injectable } from '@angular/core';
+
 import { NotificationService } from './notifications/notification.service';
 
 /** Catches uncaught runtime errors (template/rendering bugs, unhandled promise rejections) so the

@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { API_BASE_URL } from '../api/api-config';
+
+import { API_BASE_URL } from '@core/http/api-config';
+
 import { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from './auth.models';
 import { decodeJwtUser } from './jwt.util';
 import { TokenStorageService } from './token-storage.service';

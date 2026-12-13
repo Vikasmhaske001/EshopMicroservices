@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { startWith, switchMap } from 'rxjs';
-import { getErrorMessage } from '../../validators/error-messages';
+
+import { getErrorMessage } from '@shared/validators/error-messages';
 
 let nextFieldId = 0;
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { IMAGE_BASE_URL } from '../../../core/api/api-config';
+
+import { IMAGE_BASE_URL } from '@core/http/api-config';
 
 export type ProductArtKind = 'phone' | 'camera' | 'appliance' | 'kitchen' | 'generic';
 

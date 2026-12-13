@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { startWith, switchMap } from 'rxjs';
-import { getErrorMessage } from '../../validators/error-messages';
+
+import { getErrorMessage } from '@shared/validators/error-messages';
 
 /** Drop-in for <mat-error>: renders the right message for whatever validator failed.
  *  Used as an attribute on mat-error so Material still controls when it shows (touched + invalid).

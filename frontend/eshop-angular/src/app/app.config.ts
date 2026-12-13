@@ -1,12 +1,13 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+
+import { GlobalErrorHandler } from '@core/global-error-handler';
+import { authInterceptor } from '@core/http/auth.interceptor';
+import { errorInterceptor } from '@core/http/error.interceptor';
+import { refreshInterceptor } from '@core/http/refresh.interceptor';
 
 import { routes } from './app.routes';
-import { errorInterceptor } from './core/interceptors/error.interceptor';
-import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { refreshInterceptor } from './core/interceptors/refresh.interceptor';
-import { GlobalErrorHandler } from './core/global-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [

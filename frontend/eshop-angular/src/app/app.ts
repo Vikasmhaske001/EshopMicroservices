@@ -1,14 +1,15 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
-import { AuthService } from './core/auth/auth.service';
-import { NotificationService } from './core/notifications/notification.service';
-import { BasketService } from './features/basket/basket.service';
-import { CatalogSearch } from './features/catalog/catalog-search.service';
+
+import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications/notification.service';
+import { BasketService } from '@core/services/basket.service';
+import { CatalogSearch } from '@core/services/catalog-search.service';
 
 @Component({
   selector: 'app-root',

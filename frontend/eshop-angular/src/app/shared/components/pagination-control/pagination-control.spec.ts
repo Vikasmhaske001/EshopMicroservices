@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PaginationControl, buildPageWindow } from './pagination-control';
+import { buildPageWindow,PaginationControl } from './pagination-control';
 
 describe('buildPageWindow', () => {
   it('shows every page when there are seven or fewer', () => {
