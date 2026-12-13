@@ -1,32 +1,25 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
-# This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-# Create the SQLite data directory while still root and hand it to the app user. A named
-# volume mounted here inherits these permissions, so the non-root app can write to it.
 RUN mkdir -p /data && chown $APP_UID /data
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-
-# This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
+ENV NUGET_SCRATCH=/root/.nuget/scratch
 WORKDIR /src
 COPY ["Services/Discount.Grpc/Discount.Grpc/Discount.Grpc.csproj", "Services/Discount.Grpc/Discount.Grpc/"]
-RUN dotnet restore "./Services/Discount.Grpc/Discount.Grpc/Discount.Grpc.csproj"
-COPY . .
-WORKDIR "/src/Services/Discount.Grpc/Discount.Grpc"
-RUN dotnet build "./Discount.Grpc.csproj" -c $BUILD_CONFIGURATION -o /app/build
+COPY ["BuildingBlocks/BuildingBlocks/BuildingBlocks.csproj", "BuildingBlocks/BuildingBlocks/"]
+RUN --mount=type=cache,id=nuget,target=/root/.nuget \
+    dotnet restore "./Services/Discount.Grpc/Discount.Grpc/Discount.Grpc.csproj"
+COPY ["Services/Discount.Grpc/Discount.Grpc/", "Services/Discount.Grpc/Discount.Grpc/"]
+COPY ["BuildingBlocks/BuildingBlocks/", "BuildingBlocks/BuildingBlocks/"]
 
-# This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Discount.Grpc.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN --mount=type=cache,id=nuget,target=/root/.nuget \
+    dotnet publish "./Services/Discount.Grpc/Discount.Grpc/Discount.Grpc.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
