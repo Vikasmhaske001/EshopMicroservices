@@ -8,6 +8,9 @@ import { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from './auth.mo
 import { decodeJwtUser } from './jwt.util';
 import { TokenStorageService } from './token-storage.service';
 
+/** Routes guarded by authGuard - keep in step with app.routes.ts. */
+const PROTECTED_PREFIXES = ['/checkout', '/orders', '/account', '/admin'];
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -55,7 +58,11 @@ export class AuthService {
       this.http.post(`${this.authUrl}/logout`, { refreshToken }).subscribe({ error: () => {} });
     }
 
-    this.router.navigateByUrl('/login');
+    // Shopping is public, so only leave the current page if it is one that needs an account.
+    const path = this.router.url.split('?')[0];
+    if (PROTECTED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+    }
   }
 
   getAccessToken(): string | null {

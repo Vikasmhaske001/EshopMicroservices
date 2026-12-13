@@ -14,11 +14,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/account/account').then((m) => m.Account),
   },
   {
+    // Public: anonymous visitors get a browser-stored guest basket (see BasketService).
     path: 'basket',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/basket/basket-page/basket-page').then((m) => m.BasketPage),
   },
   {
+    // Checkout is the one shopping step that needs an account; logging in merges the guest basket.
     path: 'checkout',
     canActivate: [authGuard],
     loadComponent: () =>

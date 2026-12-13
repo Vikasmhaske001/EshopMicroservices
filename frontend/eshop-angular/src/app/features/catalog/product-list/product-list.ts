@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, finalize, map, of, switchMap, tap } from 'rxjs';
-import { AuthService } from '../../../core/auth/auth.service';
 import { PaginationControl } from '../../../shared/components/pagination-control/pagination-control';
 import { Product } from '../../../shared/models/product.model';
 import { BasketService } from '../../basket/basket.service';
@@ -31,7 +30,6 @@ export class ProductList {
   private readonly catalogService = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly authService = inject(AuthService);
   private readonly basketService = inject(BasketService);
   private readonly catalogSearch = inject(CatalogSearch);
 
@@ -193,13 +191,6 @@ export class ProductList {
   }
 
   addToBasket(product: Product): void {
-    // The catalog is public but the basket is not - send an anonymous visitor to log in rather
-    // than let the POST fail and get swept into the refresh/logout flow.
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
-      return;
-    }
-
     this.addingId.set(product.id);
     this.basketService.addItem(product, 1).subscribe({
       next: () => this.addingId.set(null),

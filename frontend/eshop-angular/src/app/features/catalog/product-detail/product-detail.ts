@@ -1,8 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { AuthService } from '../../../core/auth/auth.service';
 import { LoadingSpinner } from '../../../shared/components/loading-spinner/loading-spinner';
 import { ProductImage } from '../../../shared/components/product-image/product-image';
 import { QuantityStepper } from '../../../shared/components/quantity-stepper/quantity-stepper';
@@ -23,9 +22,7 @@ const RELATED_LIMIT = 4;
 })
 export class ProductDetail {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly catalogService = inject(CatalogService);
-  private readonly authService = inject(AuthService);
   private readonly basketService = inject(BasketService);
   private readonly imageCredits = inject(ImageCredits);
 
@@ -86,13 +83,6 @@ export class ProductDetail {
   }
 
   addToBasket(product: Product): void {
-    // The catalog is deliberately public but the basket is not - send an anonymous visitor to
-    // log in rather than let the POST fail and get swept into the refresh/logout flow.
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
-      return;
-    }
-
     this.adding.set(true);
     this.basketService.addItem(product, this.quantity()).subscribe({
       next: () => {
