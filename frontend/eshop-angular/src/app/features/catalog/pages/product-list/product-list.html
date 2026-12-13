@@ -4,17 +4,17 @@
       <h1>Discover</h1>
       <p class="subtitle">Fresh picks, great prices. Phones, cameras and home essentials.</p>
     </div>
-    @if (result(); as page) {
-      <p class="shown">{{ page.data.length }} of {{ page.count }} products</p>
+    @if (result(); as results) {
+      <p class="shown">{{ results.data.length }} of {{ results.count }} products</p>
     }
   </div>
 
   <div class="toolbar">
     <div class="chips" role="group" aria-label="Filter by category">
       <button type="button" class="chip" [class.active]="!category()" [attr.aria-pressed]="!category()" (click)="onCategoryChange('')">
-        All <span class="count">{{ stats().total }}</span>
+        All <span class="count">{{ lookup.totalProducts() }}</span>
       </button>
-      @for (c of stats().categories; track c.name) {
+      @for (c of lookup.categories(); track c.name) {
         <button
           type="button"
           class="chip"
@@ -59,10 +59,10 @@
       </div>
       <button type="button" class="es-btn-outline retry" (click)="retry()">Try again</button>
     </div>
-  } @else if (result(); as page) {
-    @if (page.data.length > 0) {
+  } @else if (result(); as results) {
+    @if (results.data.length > 0) {
       <div class="grid">
-        @for (product of page.data; track product.id) {
+        @for (product of results.data; track product.id) {
           <app-product-card
             [product]="product"
             [inBasket]="basketQuantities().get(product.id) ?? 0"
@@ -73,8 +73,8 @@
       </div>
 
       <app-pagination-control
-        [pageIndex]="pageIndex()"
-        [totalPages]="page.totalPages"
+        [pageIndex]="page()"
+        [totalPages]="results.totalPages"
         (pageChange)="onPageChange($event)"
       />
     } @else {

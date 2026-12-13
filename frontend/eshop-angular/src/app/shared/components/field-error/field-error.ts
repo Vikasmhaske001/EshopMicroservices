@@ -9,6 +9,8 @@ import { getErrorMessage } from '@shared/validators/error-messages';
  *  Used as an attribute on mat-error so Material still controls when it shows (touched + invalid).
  *    <mat-error appFieldError [control]="form.controls.zip" label="PIN code" /> */
 @Component({
+  // An attribute on Material's <mat-error>, so Material still decides when the message shows.
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'mat-error[appFieldError]',
   template: '{{ message() }}',
   changeDetection: ChangeDetectionStrategy.OnPush,

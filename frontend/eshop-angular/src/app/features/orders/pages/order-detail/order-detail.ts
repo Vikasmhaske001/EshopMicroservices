@@ -5,7 +5,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
 import { getOrderTotal,Order } from '@core/models/order.model';
-import { CatalogLookup } from '@core/services/catalog-lookup.service';
+import { CatalogLookupService } from '@core/services/catalog-lookup.service';
 import { OrdersService } from '@core/services/orders.service';
 import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 import { ProductImage } from '@shared/components/product-image/product-image';
@@ -22,7 +22,7 @@ export class OrderDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly ordersService = inject(OrdersService);
-  private readonly lookup = inject(CatalogLookup);
+  private readonly lookup = inject(CatalogLookupService);
   protected readonly categoryById = this.lookup.categoryById;
   protected readonly imageFileById = this.lookup.imageFileById;
 

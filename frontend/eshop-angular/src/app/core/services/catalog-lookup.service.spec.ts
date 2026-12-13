@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { CatalogLookup } from './catalog-lookup.service';
+import { CatalogLookupService } from './catalog-lookup.service';
 
-describe('CatalogLookup', () => {
+describe('CatalogLookupService', () => {
   function setup() {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    return { lookup: TestBed.inject(CatalogLookup), http: TestBed.inject(HttpTestingController) };
+    return { lookup: TestBed.inject(CatalogLookupService), http: TestBed.inject(HttpTestingController) };
   }
 
   const product = (id: string, categories: string[], imageFile: string) => ({
@@ -36,6 +36,26 @@ describe('CatalogLookup', () => {
     // A product without categories still resolves, with an empty category.
     expect(lookup.categoryById().get('b')).toBe('');
     expect(lookup.imageFileById().get('b')).toBe('b.jpg');
+    http.verify();
+  });
+
+  it('counts products per category, A-Z, and reports the catalog total', () => {
+    const { lookup, http } = setup();
+    http.expectOne((r) => r.url.endsWith('/catalog-service/products')).flush({
+      products: {
+        pageIndex: 1,
+        pageSize: 50,
+        count: 3,
+        totalPages: 1,
+        data: [product('a', ['Phone'], ''), product('b', ['Camera', 'Phone'], ''), product('c', [], '')],
+      },
+    });
+
+    expect(lookup.totalProducts()).toBe(3);
+    expect(lookup.categories()).toEqual([
+      { name: 'Camera', count: 1 },
+      { name: 'Phone', count: 2 },
+    ]);
     http.verify();
   });
 

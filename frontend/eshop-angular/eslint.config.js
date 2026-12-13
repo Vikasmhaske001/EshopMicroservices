@@ -15,12 +15,9 @@ module.exports = tseslint.config(
     processor: angular.processInlineTemplates,
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
-      // Components are <app-*> elements or [app*] attributes (e.g. mat-error[appFieldError]); the
-      // design-system input directive keeps its es- prefix (input[esInput]).
-      '@angular-eslint/component-selector': [
-        'error',
-        { type: ['element', 'attribute'], prefix: 'app', style: ['kebab-case', 'camelCase'] },
-      ],
+      // Components are <app-*> elements. The one attribute component, mat-error[appFieldError], opts
+      // out inline. The design-system input directive keeps its es- prefix (input[esInput]).
+      '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
       '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: ['app', 'es'], style: 'camelCase' }],
       // `_name` marks a value that is unused on purpose, e.g. `const { id: _id, ...rest } = product`.
       '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_', argsIgnorePattern: '^_' }],

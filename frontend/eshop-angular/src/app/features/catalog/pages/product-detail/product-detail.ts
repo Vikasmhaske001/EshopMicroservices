@@ -6,7 +6,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { Product } from '@core/models/product.model';
 import { BasketService } from '@core/services/basket.service';
 import { CatalogService } from '@core/services/catalog.service';
-import { ImageCredits } from '@core/services/image-credits.service';
+import { ImageCreditsService } from '@core/services/image-credits.service';
 import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 import { ProductImage } from '@shared/components/product-image/product-image';
 import { QuantityStepper } from '@shared/components/quantity-stepper/quantity-stepper';
@@ -25,7 +25,7 @@ export class ProductDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly catalogService = inject(CatalogService);
   private readonly basketService = inject(BasketService);
-  private readonly imageCredits = inject(ImageCredits);
+  private readonly imageCredits = inject(ImageCreditsService);
 
   // undefined = still loading, null = not found / request failed, Product = loaded
   protected readonly product = toSignal(

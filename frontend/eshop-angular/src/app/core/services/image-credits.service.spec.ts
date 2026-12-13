@@ -5,16 +5,16 @@ import { TestBed } from '@angular/core/testing';
 import { IMAGE_BASE_URL } from '@core/http/api-config';
 import { environment } from '@env/environment';
 
-import { ImageCredit, ImageCredits } from './image-credits.service';
+import { ImageCredit, ImageCreditsService } from './image-credits.service';
 
 const IMAGE_FOLDER = `${environment.apiBaseUrl}/catalog-service/images/products`;
 const CREDITS_URL = `${IMAGE_FOLDER}/credits.json`;
 
-describe('ImageCredits', () => {
+describe('ImageCreditsService', () => {
   function setup() {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     return {
-      service: TestBed.inject(ImageCredits),
+      service: TestBed.inject(ImageCreditsService),
       http: TestBed.inject(HttpTestingController),
     };
   }

@@ -3,7 +3,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 
 import { BasketService } from '@core/services/basket.service';
-import { CatalogLookup } from '@core/services/catalog-lookup.service';
+import { CatalogLookupService } from '@core/services/catalog-lookup.service';
 import { BasketItem } from '@features/basket/components/basket-item/basket-item';
 import { ProductImage } from '@shared/components/product-image/product-image';
 import { InrPipe } from '@shared/pipes/inr.pipe';
@@ -16,7 +16,7 @@ import { InrPipe } from '@shared/pipes/inr.pipe';
 })
 export class BasketPage {
   protected readonly basketService = inject(BasketService);
-  private readonly lookup = inject(CatalogLookup);
+  private readonly lookup = inject(CatalogLookupService);
   protected readonly categoryById = this.lookup.categoryById;
   protected readonly imageFileById = this.lookup.imageFileById;
   protected readonly loading = signal(true);

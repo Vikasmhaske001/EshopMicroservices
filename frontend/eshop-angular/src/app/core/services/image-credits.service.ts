@@ -20,7 +20,7 @@ export interface ImageCredit {
 /** The product photos are reused under Creative Commons licences, which require visible credit.
  *  Catalog.Api ships a credits.json next to the pictures; this reads it once. */
 @Injectable({ providedIn: 'root' })
-export class ImageCredits {
+export class ImageCreditsService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(IMAGE_BASE_URL);
 

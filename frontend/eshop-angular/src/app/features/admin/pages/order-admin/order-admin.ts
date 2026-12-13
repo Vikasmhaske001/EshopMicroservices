@@ -38,18 +38,6 @@ export class OrderAdmin {
     this.loadOrders();
   }
 
-  private loadOrders(): void {
-    this.loading.set(true);
-    this.ordersService.getAllOrders(this.pageIndex(), PAGE_SIZE).subscribe({
-      next: (result) => {
-        this.orders.set(result.data);
-        this.totalPages.set(result.totalPages);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
-  }
-
   // PaginationControl is 1-based (matches product-list's convention); Ordering's PageIndex is 0-based.
   onPageChange(page: number): void {
     this.pageIndex.set(page - 1);
@@ -82,5 +70,17 @@ export class OrderAdmin {
 
   orderTotal(order: Order): number {
     return getOrderTotal(order);
+  }
+
+  private loadOrders(): void {
+    this.loading.set(true);
+    this.ordersService.getAllOrders(this.pageIndex(), PAGE_SIZE).subscribe({
+      next: (result) => {
+        this.orders.set(result.data);
+        this.totalPages.set(result.totalPages);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
   }
 }

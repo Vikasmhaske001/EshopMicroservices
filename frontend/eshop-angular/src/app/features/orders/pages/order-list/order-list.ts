@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { AuthService } from '@core/auth/auth.service';
 import { getOrderTotal,Order, OrderItem } from '@core/models/order.model';
-import { CatalogLookup } from '@core/services/catalog-lookup.service';
+import { CatalogLookupService } from '@core/services/catalog-lookup.service';
 import { OrdersService } from '@core/services/orders.service';
 import { ProductImage } from '@shared/components/product-image/product-image';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
@@ -22,7 +22,7 @@ const MAX_THUMBS = 2;
 export class OrderList {
   private readonly authService = inject(AuthService);
   private readonly ordersService = inject(OrdersService);
-  private readonly lookup = inject(CatalogLookup);
+  private readonly lookup = inject(CatalogLookupService);
   protected readonly categoryById = this.lookup.categoryById;
   protected readonly imageFileById = this.lookup.imageFileById;
 

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { map } from 'rxjs';
@@ -15,7 +15,8 @@ import { EsInput } from '@shared/components/form-field/es-input';
 import { FormField } from '@shared/components/form-field/form-field';
 import { ProductImage } from '@shared/components/product-image/product-image';
 import { InrPipe } from '@shared/pipes/inr.pipe';
-import { AppValidators } from '@shared/validators/app-validators';
+
+import { createProductForm, EMPTY_PRODUCT_FORM, toFormValue, toProduct } from './product-admin.form';
 
 @Component({
   selector: 'app-product-admin',
@@ -34,7 +35,6 @@ import { AppValidators } from '@shared/validators/app-validators';
 })
 export class ProductAdmin {
   private readonly catalogService = inject(CatalogService);
-  private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
   private readonly notifications = inject(NotificationService);
 
@@ -44,50 +44,22 @@ export class ProductAdmin {
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
-  protected readonly form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, AppValidators.notBlank, Validators.maxLength(100)]],
-    categories: ['', [Validators.required, AppValidators.notBlank, AppValidators.categoryList]],
-    description: ['', [Validators.required, AppValidators.notBlank, Validators.maxLength(1000)]],
-    imageFile: ['', [Validators.required, AppValidators.imageFileName]],
-    // Catalog.Api requires Price > 0; the upper bound keeps typos (an extra zero) from slipping in.
-    price: [
-      0,
-      [Validators.required, Validators.min(0.01), Validators.max(10000000), AppValidators.maxDecimals(2)],
-    ],
-  });
+  protected readonly form = createProductForm(inject(FormBuilder));
 
   constructor() {
     this.loadProducts();
   }
 
-  private loadProducts(): void {
-    this.loading.set(true);
-    // MaxPageSize on the backend is 50 - comfortably covers this catalog's product count.
-    this.catalogService.getProducts({ pageSize: 50 }).subscribe({
-      next: (result) => {
-        this.products.set(result.data);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
-  }
-
   startEdit(product: Product): void {
     this.editingId.set(product.id);
     this.errorMessage.set(null);
-    this.form.setValue({
-      name: product.name,
-      categories: product.categories.join(', '),
-      description: product.description,
-      imageFile: product.imageFile,
-      price: product.price,
-    });
+    this.form.setValue(toFormValue(product));
   }
 
   cancelEdit(): void {
     this.editingId.set(null);
     this.errorMessage.set(null);
-    this.form.reset({ name: '', categories: '', description: '', imageFile: '', price: 0 });
+    this.form.reset(EMPTY_PRODUCT_FORM);
   }
 
   onSubmit(): void {
@@ -99,17 +71,7 @@ export class ProductAdmin {
     this.saving.set(true);
     this.errorMessage.set(null);
 
-    const raw = this.form.getRawValue();
-    const payload = {
-      name: raw.name,
-      categories: raw.categories
-        .split(',')
-        .map((c) => c.trim())
-        .filter((c) => c.length > 0),
-      description: raw.description,
-      imageFile: raw.imageFile,
-      price: raw.price,
-    };
+    const payload = toProduct(this.form.getRawValue());
 
     const editingId = this.editingId();
     // Both branches are normalized to Observable<void> - this component only cares that the
@@ -159,5 +121,17 @@ export class ProductAdmin {
           error: () => {},
         });
       });
+  }
+
+  private loadProducts(): void {
+    this.loading.set(true);
+    // MaxPageSize on the backend is 50 - comfortably covers this catalog's product count.
+    this.catalogService.getProducts({ pageSize: 50 }).subscribe({
+      next: (result) => {
+        this.products.set(result.data);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
   }
 }
