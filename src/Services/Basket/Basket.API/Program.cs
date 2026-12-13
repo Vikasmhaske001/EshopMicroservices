@@ -1,3 +1,4 @@
+using Basket.API.Catalog;
 using BuildingBlocks.Auth;
 using BuildingBlocks.Behaviors;
 using BuildingBlocks.Exceptions.Handler;
@@ -13,6 +14,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 string databaseConnection = builder.Configuration.GetConnectionString("Database")!;
 string redisConnection = builder.Configuration.GetConnectionString("Redis")!;
 string discountUrl = builder.Configuration["GrpcSettings:DiscountUrl"]!;
+string catalogUrl = builder.Configuration["CatalogSettings:Url"]!;
 
 builder.AddSerilogDefaults("Basket.API");
 
@@ -53,6 +55,13 @@ builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(
     HttpClientHandler handler = new HttpClientHandler();
     handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
     return handler;
+});
+
+// Basket prices come from Catalog.API, never from the client.
+builder.Services.AddHttpClient<ICatalogClient, CatalogClient>(client =>
+{
+    client.BaseAddress = new Uri(catalogUrl);
+    client.Timeout = TimeSpan.FromSeconds(10);
 });
 
 builder.Services.AddMessageBroker(builder.Configuration);

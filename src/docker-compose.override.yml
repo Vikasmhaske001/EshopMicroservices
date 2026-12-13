@@ -153,6 +153,7 @@ services:
       - ConnectionStrings__Database=Server=basketdb;Port=5432;Database=BasketDb;User Id=postgres;Password=${POSTGRES_PASSWORD};Include Error Detail=true
       - ConnectionStrings__Redis=distributedcache:6379
       - GrpcSettings__DiscountUrl=https://discount.grpc:8081
+      - CatalogSettings__Url=http://catalog.api:8080
 
       - MessageBroker__Host=amqp://ecommerce-mq:5672
       - MessageBroker__UserName=guest
@@ -166,6 +167,8 @@ services:
       distributedcache:
         condition: service_healthy
       discount.grpc:
+        condition: service_started
+      catalog.api:
         condition: service_started
       messagebroker:
         condition: service_healthy
