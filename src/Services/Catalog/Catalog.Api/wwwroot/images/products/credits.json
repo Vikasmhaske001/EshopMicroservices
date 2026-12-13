@@ -1,4 +1,60 @@
 {
+  "bajaj-mixer-grinder.jpg": {
+    "title": "A table-top mixer-grinder or mixie.jpg",
+    "author": "Vimkay",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_table-top_mixer-grinder_or_mixie.jpg",
+    "note": "A table-top mixer grinder."
+  },
+  "bosch-dishwasher.jpg": {
+    "title": "Bosch Dishwasher 2026-08-23 1.jpg",
+    "author": "Yelderberry",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bosch_Dishwasher_2026-08-23_1.jpg",
+    "note": "A Bosch dishwasher."
+  },
+  "canon-eos-r50.jpg": {
+    "title": "Canon EOS R50, White, 3.jpg",
+    "author": "Kent Madsen",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Canon_EOS_R50,_White,_3.jpg",
+    "note": "Canon EOS R50."
+  },
+  "dji-osmo-pocket-3.jpg": {
+    "title": "DJI Osmo Pocket 3 - 3.jpg",
+    "author": "Kyu3a",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DJI_Osmo_Pocket_3_-_3.jpg",
+    "note": "DJI Osmo Pocket 3."
+  },
+  "google-pixel-8.jpg": {
+    "title": "Google Pixel 8 Rose rear.jpg",
+    "author": "IXTA9839",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Rose_rear.jpg",
+    "note": "Google Pixel 8."
+  },
+  "gopro-hero-12.jpg": {
+    "title": "GoPro Hero 8 Black and Hero 11 Black.JPG",
+    "author": "Benlisquare",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:GoPro_Hero_8_Black_and_Hero_11_Black.JPG",
+    "note": "Photo of the GoPro Hero 8 and Hero 11 Black, earlier models that look like the Hero 12."
+  },
+  "hawkins-pressure-cooker.jpg": {
+    "title": "Pressure cooker - Hawkins, Contura Model - 3 litres - 1.jpg",
+    "author": "Cantons-de-l'Est",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pressure_cooker_-_Hawkins,_Contura_Model_-_3_litres_-_1.jpg",
+    "note": "A Hawkins pressure cooker (Contura, 3 L)."
+  },
   "htc-u11-plus.jpg": {
     "title": "HTC U11 front.jpg",
     "author": "Gilly Berlin",
@@ -15,6 +71,22 @@
     "source": "https://commons.wikimedia.org/wiki/File:Huawei_P30_Pro.jpg",
     "note": "Photo of the Huawei P30 Pro."
   },
+  "ifb-microwave.jpg": {
+    "title": "Panasonic MICROWAVE OVEN NN-GM333W.jpg",
+    "author": "Dinkun Chen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panasonic_MICROWAVE_OVEN_NN-GM333W.jpg",
+    "note": "A microwave oven (Panasonic), standing in for the IFB model."
+  },
+  "instax-mini-12.jpg": {
+    "title": "Fujifilm Instax Mini 12 - Instant Film Camera (52950271338).jpg",
+    "author": "Tony Webster",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_Instax_Mini_12_-_Instant_Film_Camera_(52950271338).jpg",
+    "note": "Fujifilm Instax Mini 12."
+  },
   "iphone-x.jpg": {
     "title": "Apple iPhone X - front (8121).jpg",
     "author": "Gregory Varnum",
@@ -22,6 +94,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Apple_iPhone_X_-_front_(8121).jpg",
     "note": "Apple iPhone X."
+  },
+  "kent-electric-kettle.jpg": {
+    "title": "2023 Czajnik elektryczny N'OVEEN.jpg",
+    "author": "Jacek Halicki",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Czajnik_elektryczny_N%27OVEEN.jpg",
+    "note": "An electric kettle."
+  },
+  "lg-front-load-washer.jpg": {
+    "title": "Fagor washing machine front FF6314.jpg",
+    "author": "Dany kg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Fagor_washing_machine_front_FF6314.jpg",
+    "note": "A front-load washing machine (Fagor), standing in for the LG model."
   },
   "lg-g7-thinq.jpg": {
     "title": "LG G7 ThinQ.jpg",
@@ -31,6 +119,46 @@
     "source": "https://commons.wikimedia.org/wiki/File:LG_G7_ThinQ.jpg",
     "note": "LG G7 ThinQ."
   },
+  "morphy-richards-otg.jpg": {
+    "title": "Zojirushi toaster oven ET-TB15 2.jpg",
+    "author": "DryPot",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Zojirushi_toaster_oven_ET-TB15_2.jpg",
+    "note": "A toaster oven (Zojirushi), standing in for the Morphy Richards OTG."
+  },
+  "motorola-edge-50.jpg": {
+    "title": "Motorola Edge 50 Neo.jpg",
+    "author": "Mannivu",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Motorola_Edge_50_Neo.jpg",
+    "note": "Photo of the Motorola Edge 50 Neo, a sibling of the Edge 50."
+  },
+  "nikon-z50.jpg": {
+    "title": "Nikon Z 50 0.jpg",
+    "author": "Thilo Parg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nikon_Z_50_0.jpg",
+    "note": "Nikon Z 50."
+  },
+  "nothing-phone-2.jpg": {
+    "title": "Nothing phone (2) (Booredatwork.com) 025.png",
+    "author": "Booredatwork.com",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nothing_phone_(2)_(Booredatwork.com)_025.png",
+    "note": "Nothing Phone (2)."
+  },
+  "oneplus-12.jpg": {
+    "title": "OnePlus 8T Front View.png",
+    "author": "Willwongprd",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:OnePlus_8T_Front_View.png",
+    "note": "Photo of the OnePlus 8T, an earlier OnePlus model."
+  },
   "panasonic-lumix.jpg": {
     "title": "Panasonic Lumix DMC-G80.jpg",
     "author": "Petar Milošević",
@@ -39,6 +167,30 @@
     "source": "https://commons.wikimedia.org/wiki/File:Panasonic_Lumix_DMC-G80.jpg",
     "note": "Photo of the Panasonic Lumix DMC-G80."
   },
+  "philips-air-fryer.jpg": {
+    "title": "Airfryer Convert.jpg",
+    "author": "Maurina Rara",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Airfryer_Convert.jpg",
+    "note": "An air fryer."
+  },
+  "prestige-induction-cooktop.jpg": {
+    "title": "Kookplaat inductie.JPG",
+    "author": "Erik1980 at Dutch Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Kookplaat_inductie.JPG",
+    "note": "An induction cooktop."
+  },
+  "redmi-note-13-pro.jpg": {
+    "title": "Redmi Note 11 front.jpg",
+    "author": "Maksdroider",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Redmi_Note_11_front.jpg",
+    "note": "Photo of the Redmi Note 11, an earlier Redmi Note model."
+  },
   "samsung-10.jpg": {
     "title": "SAMSUNG Galaxy S10 5G (13).jpg",
     "author": "Dinkun Chen",
@@ -46,6 +198,46 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_S10_5G_(13).jpg",
     "note": "Photo of the Samsung Galaxy S10 5G."
+  },
+  "samsung-galaxy-a55.jpg": {
+    "title": "Samsung Galaxy A55 5G 2024 (cropped).jpg",
+    "author": "Captainmorlypogi1959",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A55_5G_2024_(cropped).jpg",
+    "note": "Samsung Galaxy A55 5G."
+  },
+  "samsung-refrigerator.jpg": {
+    "title": "A Samsung Refrigerator.jpg",
+    "author": "Kskhh",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Samsung_Refrigerator.jpg",
+    "note": "A Samsung refrigerator."
+  },
+  "sony-zv-e10.jpg": {
+    "title": "Sony ZV-E10 Camera + 16-50mm Lens.jpg",
+    "author": "Sumitsurai",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sony_ZV-E10_Camera_%2B_16-50mm_Lens.jpg",
+    "note": "Sony ZV-E10 with 16-50mm lens."
+  },
+  "voltas-split-ac.jpg": {
+    "title": "Panasonic AIR CONDITIONER INDOOR UNIT CS-C10KJ2 (2).jpg",
+    "author": "Dinkun Chen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panasonic_AIR_CONDITIONER_INDOOR_UNIT_CS-C10KJ2_(2).jpg",
+    "note": "A split AC indoor unit (Panasonic), standing in for the Voltas model."
+  },
+  "whirlpool-top-load-washer.jpg": {
+    "title": "Toshiba washing machine 2024-12-22.jpg",
+    "author": "Asanagi",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Toshiba_washing_machine_2024-12-22.jpg",
+    "note": "A top-load washing machine (Toshiba), standing in for the Whirlpool model."
   },
   "xiaomi-mi-9.jpg": {
     "title": "Xiaomi Mi 9 SE.jpg",
